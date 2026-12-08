@@ -219,6 +219,12 @@ terraform-lint:
     terraform fmt -recursive -check
     @echo "✓ Terraform lint passed"
 
+# Run unit tests for the Terraform module (no-op when the module has no test suite)
+[group("terraform")]
+terraform-test:
+    which terraform > /dev/null 2>&1 || { echo "× terraform not found"; exit 1; }
+    if compgen -G "terraform/tests/*.tftest.hcl" > /dev/null; then terraform -chdir=terraform init -backend=false && terraform -chdir=terraform test; else echo "No Terraform tests found. Skipping."; fi
+
 
 # Release a .charm file to Charmhub
 [group("release")]
