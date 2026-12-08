@@ -151,6 +151,19 @@ jobs:
           else
             echo "Terraform directory ($CHARM_PATH/terraform) does not exist. Skipping validation."
           fi
+      - name: Validate and test the Terraform module at the repository root
+        run: |
+          # The repository-root ./terraform is the component/product module in
+          # the *-operators repos, and the charm's own module in single-charm
+          # repos. Charm child modules in coordinator/ and worker/ are
+          # intentionally not tested here.
+          if compgen -G "terraform/tests/*.tftest.hcl" > /dev/null; then
+            terraform -chdir=terraform init -backend=false
+            terraform -chdir=terraform validate
+            terraform -chdir=terraform test
+          else
+            echo "No Terraform tests found at the repository root. Skipping."
+          fi
       - name: Lint docs
         env:
           CHARM_PATH: "${{ inputs.charm-path }}"
