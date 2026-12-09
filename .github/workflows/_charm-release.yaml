@@ -65,11 +65,11 @@ jobs:
           else
             # Native build (default): fan out one leg per architecture found in
             # charmcraft.yaml. Each leg packs all Ubuntu bases for its arch on
-            # a runner matching that arch (GitHub-hosted for amd64, the dedicated
-            # Ubuntu_ARM64 runner for arm64, and self-hosted runners for the
-            # remaining architectures such as s390x/ppc64el). The `arch` value is
-            # used later to strip charmcraft.yaml down to just that
-            # architecture's platforms before packing.
+            # a runner matching that arch (GitHub-hosted for amd64, the large
+            # self-hosted runner for arm64, the medium self-hosted runner for
+            # s390x/ppc64el). The `arch` value is used later to strip
+            # charmcraft.yaml down to just that architecture's platforms before
+            # packing.
             #
             # Platform keys may be either a bare arch (e.g. `amd64`) or an
             # `ubuntu@<ver>:<arch>` form; extract the arch from either shape.
@@ -79,7 +79,7 @@ jobs:
                     def arch_of: sub(".*:"; "");
                     def runner_for(a):
                       if a == "amd64" then "ubuntu-latest"
-                      elif a == "arm64" then "Ubuntu_ARM64_4C_16G_03"
+                      elif a == "arm64" then "self-hosted-linux-arm64-resolute-large"
                       else "self-hosted-linux-" + a + "-resolute-medium"
                       end;
                     map(arch_of) | unique
